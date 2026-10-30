@@ -1,0 +1,24 @@
+/*
+ * Design tokens: the only place colours, fonts and the dot grid are defined.
+ * Colour rule: every colour maps to a test state (pass/fail/skip/flaky) or is neutral.
+ * Kept out of Prettier (see .prettierignore) so the grouped pass/fail rows stay as specified.
+ */
+:root {
+  --paper: #F3F2EE;      /* page background (with dot grid) */
+  --paper-2: #EAE8E2;    /* command-log rail */
+  --surface: #FFFFFF;    /* diff, checks panels */
+  --ink: #121418;        /* text, dark bars, fail card */
+  --muted: #5A5D64;      /* secondary text */
+  --faint: #8C8F96;      /* line numbers, durations */
+  --rule: #D3D0C6;       /* hairlines */
+  --pass: #1E7A4C;       --pass-bg: #E6F2EA;   --pass-ink: #145C38;  --pass-on-dark: #7FD3A4;
+  --fail: #C0352A;       --fail-bg: #FBECE9;   --fail-ink: #9A2A20;  --fail-on-dark: #F0857A;
+  --skip: #8A6200;       --skip-bg: #FBF1DE;
+  --flaky: #6B4FBB;      --flaky-on-dark: #C9B8F5;
+  --live: #3FB47A;       /* pulsing "running" dot, primary CTA on dark */
+
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;      /* 400, 500, 700 */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif; /* 500, 800 */
+
+  --dot-grid: radial-gradient(var(--rule) 1px, transparent 1px) 0 0 / 16px 16px;
+}

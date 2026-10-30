@@ -3,3 +3,9 @@ dist/
 reports/
 coverage/
 package-lock.json
+
+# Grouped exactly as designed; keep Prettier from reflowing it.
+src/styles/tokens.css
+
+# Reference mockup, kept exactly as supplied.
+design-reference/
