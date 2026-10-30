@@ -1,0 +1,108 @@
+---
+/**
+ * Left rail: the Cypress-style command log, rendered from the run data.
+ * For now a static list; each step becomes a time-travel button next.
+ */
+import { mark, run } from '../data/run.ts';
+
+const counters = [
+  { state: 'passed', label: 'passed' },
+  { state: 'failed', label: 'failed' },
+  { state: 'pending', label: 'pending' },
+  { state: 'flaky', label: 'flaky' },
+] as const;
+---
+
+<aside class="rail" aria-label="Command log" data-testid="command-log">
+  <div class="head">
+    <span>COMMAND LOG</span>
+    <span data-testid="run-id">run {run.runId}</span>
+  </div>
+  <div class="counters">
+    {counters.map(({ state, label }) => (
+      <span class={`is-${state}`} data-testid={`count-${state}`}>
+        {mark[state]} {run.totals[state]}
+        <span class="visually-hidden">{label}</span>
+      </span>
+    ))}
+  </div>
+  <ol class="steps">
+    {run.tests.map((step) => (
+      <li class="step" data-testid={`step-${String(step.n)}`}>
+        <span class="n">{step.n}</span>
+        <span class={`mark is-${step.state}`}>{mark[step.state]}</span>
+        <span class="cmd">{step.cmd}</span>
+        <span class="arg">{step.arg}</span>
+        <span class="ms">{step.durationMs}ms</span>
+      </li>
+    ))}
+  </ol>
+</aside>
+
+<style>
+  .rail {
+    background: var(--paper-2);
+    border-right: 1px solid var(--rule);
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 24px 14px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .counters {
+    display: flex;
+    gap: 18px;
+    padding: 0 24px 16px;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 700;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .n {
+    width: 18px;
+    color: var(--faint);
+  }
+
+  .mark,
+  .cmd {
+    font-weight: 700;
+  }
+
+  .arg {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ms {
+    color: var(--faint);
+    font-size: 11px;
+  }
+
+  @media (max-width: 960px) {
+    .rail {
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+  }
+</style>
