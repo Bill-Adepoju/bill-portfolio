@@ -9,3 +9,5 @@ src/styles/tokens.css
 
 # Reference mockup, kept exactly as supplied.
 design-reference/
+dist/
+.astro/

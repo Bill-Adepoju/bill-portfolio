@@ -1,0 +1,105 @@
+---
+/** Ink top bar. "skip tests →" is always visible and doubles as the skip link. */
+const nav = [
+  { label: 'suites', href: '/#suites', testid: 'nav-suites' },
+  { label: 'repos', href: '/repos', testid: 'nav-repos' },
+  { label: 'case studies', href: '/case-studies', testid: 'nav-case-studies' },
+  { label: 'cv.report', href: '/cv', testid: 'nav-cv' },
+];
+---
+
+<header class="topbar" data-testid="topbar">
+  <a class="brand" href="/" data-testid="brand">
+    bill.adepoju
+  </a>
+  <span class="spec">specs / portfolio.cy.ts</span>
+  <span class="status" data-testid="ci-status">
+    <span class="dot" aria-hidden="true"></span>running in CI
+  </span>
+  <nav aria-label="Main">
+    {nav.map((item) => (
+      <a href={item.href} data-testid={item.testid}>
+        {item.label}
+      </a>
+    ))}
+    <a class="skip" href="#main" data-testid="skip-tests">
+      skip tests →
+    </a>
+  </nav>
+</header>
+
+<style>
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    padding: 12px 28px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .brand {
+    color: var(--paper);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .spec {
+    color: var(--faint);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--live);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  nav {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  nav a {
+    padding: 10px 0;
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    color: var(--pass-on-dark);
+  }
+
+  nav .skip {
+    color: var(--faint);
+    text-decoration: underline;
+  }
+
+  .topbar :focus-visible {
+    outline-color: var(--paper);
+  }
+
+  @media (max-width: 640px) {
+    .topbar {
+      padding: 12px 16px;
+    }
+    nav {
+      margin-left: 0;
+    }
+  }
+</style>
