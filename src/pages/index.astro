@@ -1,0 +1,102 @@
+---
+import CommandLog from '../components/CommandLog.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Bill Adepoju · SDET"
+  description="SDET in Lagos with fintech, iGaming and Web3 experience. Cypress, Frisby, Appium, TypeScript."
+>
+  <div class="columns">
+    <CommandLog />
+    <main id="main" class="main">
+      <section id="hero" aria-labelledby="pr-title">
+        <div class="pr-line">
+          <span class="badge" data-testid="pr-state">
+            ● open
+          </span>
+          <span>#1 · bill wants to merge 1 engineer into your-team:main</span>
+        </div>
+        <p class="kicker">feat(qa):</p>
+        <h1 id="pr-title" class="display title" data-testid="pr-title">
+          add an SDET who breaks it <span class="before">before</span> your users do.
+        </h1>
+        <div class="meta">
+          <span data-testid="meta-location">Lagos · remote-ready</span>
+          <span data-testid="meta-stack">Cypress · Frisby · Appium · TypeScript</span>
+          <span data-testid="meta-domains">fintech · iGaming · web3</span>
+        </div>
+      </section>
+      <!-- Next: diff panel, suites table, checks panel and failing-test card. -->
+    </main>
+  </div>
+</Base>
+
+<style>
+  /* Rail + main side by side; stacked on narrow screens (rail first, main takes the rest). */
+  .columns {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  }
+
+  @media (max-width: 960px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  .main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    padding: 40px 48px 64px;
+  }
+
+  .pr-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+  }
+
+  .badge {
+    padding: 4px 10px;
+    background: var(--pass);
+    color: var(--surface);
+    font-weight: 700;
+  }
+
+  .kicker {
+    margin: 28px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .title {
+    max-width: 1040px;
+    margin-top: 6px;
+    font-size: clamp(48px, 8vw, 104px);
+  }
+
+  .before {
+    color: var(--pass);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    margin-top: 32px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 720px) {
+    .main {
+      padding: 32px 16px 48px;
+    }
+  }
+</style>

@@ -12,3 +12,6 @@ reports/
 .DS_Store
 Thumbs.db
 *.log
+
+# Astro build output and generated types
+.astro/

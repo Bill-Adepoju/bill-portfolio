@@ -1,0 +1,94 @@
+---
+/**
+ * Ink footer. The CV link is always here, so the CV never depends
+ * on finding the bug-hunt easter egg.
+ */
+import { run } from '../data/run.ts';
+
+const BUGS_TOTAL = 7;
+---
+
+<footer class="footer" data-testid="run-footer">
+  <span class="run-id">run {run.runId}</span>
+  <span>
+    <span class="pass">{run.totals.passed} passed</span>
+    {' · '}
+    <span class="fail">{run.totals.failed} failed</span>
+  </span>
+  <span data-testid="bug-counter">
+    bugs found{' '}
+    <b class="bugs">
+      <span data-bug-count>0</span>/{BUGS_TOTAL}
+    </b>
+  </span>
+  <a href="/cv" data-testid="footer-cv">
+    cv.report
+  </a>
+  <span class="ok">
+    <span class="dot" aria-hidden="true"></span>all systems operational
+  </span>
+</footer>
+
+<style>
+  .footer {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 28px;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--faint);
+    font-size: 12px;
+  }
+
+  .run-id {
+    color: var(--paper);
+  }
+
+  .pass {
+    color: var(--pass-on-dark);
+  }
+
+  .fail {
+    color: var(--fail-on-dark);
+  }
+
+  .bugs {
+    color: var(--flaky-on-dark);
+  }
+
+  a {
+    color: var(--paper);
+  }
+
+  a:hover {
+    color: var(--pass-on-dark);
+  }
+
+  .ok {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--live);
+  }
+
+  .footer :focus-visible {
+    outline-color: var(--paper);
+  }
+
+  @media (max-width: 640px) {
+    .footer {
+      padding: 14px 16px;
+    }
+    .ok {
+      margin-left: 0;
+    }
+  }
+</style>

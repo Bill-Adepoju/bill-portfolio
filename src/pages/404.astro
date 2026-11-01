@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Test not found · bill.adepoju" description="This page does not exist.">
+  <main id="main" class="main">
+    <p class="is-failed mark">✗ 404</p>
+    <h1 class="display title">test not found</h1>
+    <pre class="trace">Error: no spec matches this URL
+    at router (portfolio.cy.ts:404:1)</pre>
+    <p>
+      <a href="/">← back to the run</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .main {
+    flex: 1;
+    max-width: 880px;
+    padding: 64px 48px;
+  }
+
+  .mark {
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+
+  .title {
+    font-size: clamp(48px, 8vw, 104px);
+  }
+
+  .trace {
+    margin: 32px 0;
+    padding: 20px;
+    background: var(--fail-bg);
+    color: var(--fail-ink);
+    border: 1px solid var(--fail);
+    font: inherit;
+    white-space: pre-wrap;
+  }
+
+  @media (max-width: 720px) {
+    .main {
+      padding: 40px 16px;
+    }
+  }
+</style>
