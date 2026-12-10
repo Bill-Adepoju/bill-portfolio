@@ -41,7 +41,7 @@ flowchart LR
 
 ## Reports
 
-Site: **https://bill-adepoju.netlify.app** (once connected to Netlify).
+Site: **https://williamadepoju.netlify.app**
 
 ## Design decisions
 
