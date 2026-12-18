@@ -1,9 +1,17 @@
 ---
 /**
  * Left rail: the Cypress-style command log, rendered from the run data.
- * For now a static list; each step becomes a time-travel button next.
+ * Each step is a button that time-travels to the section it tested: the page scrolls there
+ * and outlines it, the way the runner pins a DOM snapshot.
  */
 import { mark, run } from '../data/run.ts';
+
+interface Props {
+  /** The step pinned on load. */
+  active: number;
+}
+
+const { active } = Astro.props;
 
 const counters = [
   { state: 'passed', label: 'passed' },
@@ -14,35 +22,80 @@ const counters = [
 ---
 
 <aside class="rail" aria-label="Command log" data-testid="command-log">
-  <div class="head">
-    <span>COMMAND LOG</span>
-    <span data-testid="run-id">run {run.runId}</span>
+  <div class="sticky">
+    <div class="run">
+      <div class="head">
+        <span>COMMAND LOG</span>
+        <span data-testid="run-id">run {run.runId}</span>
+      </div>
+      <div class="counters">
+        {counters.map(({ state, label }) => (
+          <span class={`is-${state}`} data-testid={`count-${state}`}>
+            {mark[state]} {run.totals[state]}
+            <span class="visually-hidden">{label}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+    <ol class="steps">
+      {run.tests.map((step) => (
+        <li>
+          <button
+            type="button"
+            class={`step ${step.state}`}
+            data-testid={`log-step-${String(step.n)}`}
+            data-log-step
+            data-target={step.target}
+            data-state={step.state}
+            aria-pressed={step.n === active ? 'true' : 'false'}
+            aria-controls={step.target}
+            aria-describedby="log-hint"
+          >
+            <span class="line">
+              <span class="n">{step.n}</span>
+              <span class={`mark is-${step.state}`} aria-hidden="true">
+                {mark[step.state]}
+              </span>
+              <span class="visually-hidden">{step.state}:</span>
+              <span class="cmd">{step.cmd}</span>
+              <span class="arg">{step.arg}</span>
+              <span class="ms">{step.durationMs}ms</span>
+            </span>
+            <span class="pinned">
+              snapshot pinned
+              <span class="caret" aria-hidden="true">
+                {' '}
+                ▍
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <p id="log-hint" class="hint">
+      Click a step to time-travel.
+      <br />
+      Hover anything to see its selector.
+    </p>
   </div>
-  <div class="counters">
-    {counters.map(({ state, label }) => (
-      <span class={`is-${state}`} data-testid={`count-${state}`}>
-        {mark[state]} {run.totals[state]}
-        <span class="visually-hidden">{label}</span>
-      </span>
-    ))}
-  </div>
-  <ol class="steps">
-    {run.tests.map((step) => (
-      <li class="step" data-testid={`step-${String(step.n)}`}>
-        <span class="n">{step.n}</span>
-        <span class={`mark is-${step.state}`}>{mark[step.state]}</span>
-        <span class="cmd">{step.cmd}</span>
-        <span class="arg">{step.arg}</span>
-        <span class="ms">{step.durationMs}ms</span>
-      </li>
-    ))}
-  </ol>
 </aside>
+
+<script>
+  import '../scripts/landing/time-travel.ts';
+</script>
 
 <style>
   .rail {
     background: var(--paper-2);
     border-right: 1px solid var(--rule);
+  }
+
+  /* On wide screens the log stays in view while the page scrolls, like the runner's. */
+  @media (min-width: 961px) {
+    .sticky {
+      position: sticky;
+      top: 0;
+    }
   }
 
   .head {
@@ -51,6 +104,11 @@ const counters = [
     padding: 20px 24px 14px;
     color: var(--muted);
     font-size: 12px;
+  }
+
+  /* The run header sits on --paper: the state colours need it to clear AA as 13px text. */
+  .run {
+    background: var(--paper);
   }
 
   .counters {
@@ -68,16 +126,48 @@ const counters = [
   }
 
   .step {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 14px 24px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .step:hover {
+    background: var(--paper);
+  }
+
+  .step:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+
+  .step[aria-pressed='true'] {
+    background: var(--paper);
+    box-shadow: inset 3px 0 0 var(--pass);
+  }
+
+  .step.failed[aria-pressed='true'] {
+    background: var(--fail-bg);
+    box-shadow: inset 3px 0 0 var(--fail);
+  }
+
+  .line {
     display: flex;
     gap: 10px;
     align-items: baseline;
-    padding: 14px 24px;
-    border-bottom: 1px solid var(--rule);
   }
 
   .n {
     width: 18px;
-    color: var(--faint);
+    flex: none;
+    color: var(--muted);
   }
 
   .mark,
@@ -95,14 +185,50 @@ const counters = [
   }
 
   .ms {
-    color: var(--faint);
+    color: var(--muted);
     font-size: 11px;
+  }
+
+  .pinned {
+    display: none;
+    margin: 8px 0 0 28px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+
+  .step[aria-pressed='true'] .pinned {
+    display: block;
+  }
+
+  .caret {
+    color: var(--ink);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .hint {
+    margin: 0;
+    padding: 18px 24px;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.7;
   }
 
   @media (max-width: 960px) {
     .rail {
       border-right: 0;
       border-bottom: 1px solid var(--rule);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caret {
+      animation: none;
     }
   }
 </style>
