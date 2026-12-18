@@ -16,8 +16,13 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "astro check",
+    "typecheck": "astro check && tsc -p cypress",
     "reports:index": "node scripts/reports-index.ts",
+    "test:site": "cypress run --spec cypress/e2e/portfolio.cy.ts",
+    "test:a11y": "cypress run --spec cypress/e2e/a11y.cy.ts",
+    "test:hire": "cypress run --spec cypress/e2e/hire-bill.cy.ts",
+    "lhci": "lhci autorun",
+    "run-json": "node scripts/run-json.ts",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -33,14 +38,19 @@
     "@commitlint/config-conventional": "^21.2.4",
     "@commitlint/types": "^21.2.3",
     "@eslint/js": "^10.0.1",
+    "@lhci/cli": "^0.18.0",
     "@types/node": "^24.19.2",
     "astro-eslint-parser": "^3.2.0",
+    "axe-core": "^4.14.1",
+    "cypress": "^16.6.0",
     "eslint": "^10.13.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-cypress": "^7.3.0",
     "globals": "^17.13.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
+    "mochawesome": "^8.1.1",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "~6.0.3",
@@ -50,5 +60,8 @@
     "@fontsource/bricolage-grotesque": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "astro": "^7.4.4"
+  },
+  "allowScripts": {
+    "cypress@16.6.0": true
   }
 }
