@@ -1,0 +1,185 @@
+---
+/**
+ * One employer as a test suite. Each role is a test case; each achievement is a passing step.
+ */
+import type { CvSuite } from '../data/cv.ts';
+
+interface Props {
+  suite: CvSuite;
+}
+
+const { suite } = Astro.props;
+const steps = suite.roles.reduce((n, r) => n + r.steps.length, 0);
+const tests = suite.roles.length;
+---
+
+<section
+  class="suite"
+  data-testid={`cv-suite-${suite.slug}`}
+  aria-labelledby={`suite-${suite.slug}`}
+>
+  <header class="suite-head">
+    <h3 id={`suite-${suite.slug}`}>
+      <span class="is-passed" aria-hidden="true">
+        ✓
+      </span>
+      {suite.employer}
+    </h3>
+    <span class="suite-meta">
+      {tests} {tests === 1 ? 'test' : 'tests'} · {steps} steps ·{' '}
+      <span class="is-passed">passed</span>
+    </span>
+  </header>
+
+  {suite.roles.map((role) => (
+    <article class="test">
+      <div class="test-head">
+        <h4>{role.title}</h4>
+        <span class="status">passed</span>
+      </div>
+      <p class="meta">
+        <span class="dates">{role.dates}</span>
+        <span>{role.location}</span>
+        <span>{role.context}</span>
+      </p>
+      <p class="steps-label">steps</p>
+      <ol class="steps">
+        {role.steps.map((step, i) => (
+          <li>
+            <span class="n" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span class="mark is-passed" aria-hidden="true">
+              ✓
+            </span>
+            <span class="text">{step}</span>
+          </li>
+        ))}
+      </ol>
+    </article>
+  ))}
+</section>
+
+<style>
+  .suite {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .suite-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  h3 {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  h3 span {
+    font-family: var(--font-mono);
+    font-size: 17px;
+  }
+
+  .suite-meta {
+    color: var(--muted);
+  }
+
+  .test {
+    padding: 20px 24px 22px;
+  }
+
+  .test + .test {
+    border-top: 1px solid var(--rule);
+  }
+
+  .test-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .status {
+    padding: 2px 8px;
+    background: var(--pass-bg);
+    color: var(--pass-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+
+  .dates {
+    color: var(--ink);
+  }
+
+  .steps-label {
+    margin: 18px 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 20px 18px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .n {
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .mark {
+    font-weight: 700;
+  }
+
+  .text {
+    max-width: 80ch;
+  }
+
+  @media (max-width: 720px) {
+    .suite-head,
+    .test {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    h3 {
+      font-size: 22px;
+    }
+  }
+</style>
