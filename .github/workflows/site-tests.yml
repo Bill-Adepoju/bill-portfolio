@@ -1,0 +1,115 @@
+name: site-tests
+
+# The site tests itself: Cypress (portfolio + a11y), the honest hire-bill failure, and
+# Lighthouse CI against the built dist/. On main, the results become src/data/run.json,
+# which the landing page's command log replays; Netlify deploys that commit by itself.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    # The recorded run is committed back to main; that commit must not start another run.
+    paths-ignore: ['src/data/run.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-tests-${{ github.ref }}
+  # Never cancel a main run half-way through recording; PR runs can be superseded.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site-tests:
+    # Second guard against a loop: skip anything pushed by the bot itself.
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # only used on main, to commit src/data/run.json
+    env:
+      SITE_URL: http://localhost:4321
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Cache Cypress binary
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Serve dist/
+        run: |
+          nohup npx astro preview --port 4321 > preview.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -sf -o /dev/null "$SITE_URL/" && exit 0
+            sleep 1
+          done
+          cat preview.log
+          exit 1
+
+      - name: Portfolio tests
+        id: portfolio
+        run: npm run test:site
+
+      - name: Accessibility tests (axe, WCAG 2.2 A/AA)
+        id: a11y
+        if: ${{ !cancelled() }}
+        run: npm run test:a11y
+
+      # Fails until Bill is hired. Allowed to fail, so it never blocks a deploy.
+      - name: hire-bill (expected to fail)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: npm run test:hire
+
+      - name: Lighthouse CI
+        id: lhci
+        if: ${{ !cancelled() }}
+        run: npm run lhci
+
+      - name: Write run.json
+        id: run-json
+        if: ${{ !cancelled() }}
+        run: npm run run-json
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: site-reports
+          path: |
+            reports/raw/site
+            reports/raw/screenshots
+            reports/lighthouse
+            src/data/run.json
+          retention-days: 14
+
+      # Only a fully green run (hire-bill aside) is recorded, so the landing page always
+      # replays the latest passing run of main.
+      - name: Record the run on main
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          steps.portfolio.outcome == 'success' && steps.a11y.outcome == 'success' &&
+          steps.lhci.outcome == 'success' && steps.run-json.outcome == 'success'
+        run: |
+          if git diff --quiet -- src/data/run.json; then
+            echo "run.json unchanged"
+            exit 0
+          fi
+          run_id=$(node -p "require('./src/data/run.json').runId")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/run.json
+          git commit -m "chore: record site test run ${run_id}"
+          git pull --rebase origin main
+          git push origin HEAD:main
