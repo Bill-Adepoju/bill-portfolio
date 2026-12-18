@@ -1,0 +1,154 @@
+---
+/**
+ * The suites report: one passing suite per domain, each linking its case study (if there is
+ * one) and the public repo that demonstrates it.
+ */
+import { repoByName } from '../data/repos.ts';
+import { run } from '../data/run.ts';
+import { caseStudies, suites } from '../data/suites.ts';
+
+const rows = suites.map((suite) => {
+  const study = caseStudies.find((c) => c.slug === suite.caseStudy);
+  return { ...suite, study, github: repoByName(suite.repo).github };
+});
+
+const seconds = `${(run.durationMs / 1000).toFixed(2)}s`;
+---
+
+<section id="suites" class="snapshot-target" aria-labelledby="suites-heading">
+  <div class="head">
+    <h2 id="suites-heading" class="section-heading">
+      Suites
+    </h2>
+    <span class="meta">
+      {suites.length} passed · 0 flaky · {seconds}
+    </span>
+  </div>
+  <table data-testid="suites">
+    <thead class="visually-hidden">
+      <tr>
+        <th scope="col">Status</th>
+        <th scope="col">Suite</th>
+        <th scope="col">Where</th>
+        <th scope="col">Evidence</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr data-testid={`suite-${row.id}`}>
+          <td class="state is-passed">✓ PASS</td>
+          <th scope="row" class="title">
+            {row.title}
+          </th>
+          <td class="where">{row.where}</td>
+          <td class="links">
+            {row.study && (
+              <>
+                <a
+                  href={`/case-studies/${row.study.slug}`}
+                  data-testid={`suite-${row.id}-case`}
+                  aria-label={`case ${row.study.number}: ${row.study.title} (${row.study.status})`}
+                >
+                  case {row.study.number}
+                </a>
+                <span class="sep" aria-hidden="true">
+                  ·
+                </span>
+              </>
+            )}
+            <a href={row.github} data-testid={`suite-${row.id}-repo`}>
+              {row.repo}
+              <span class="visually-hidden"> on GitHub</span>
+            </a>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .meta {
+    color: var(--muted);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  td,
+  th {
+    padding: 18px 16px 18px 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  .state {
+    width: 90px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .where {
+    color: var(--muted);
+  }
+
+  .links {
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .sep {
+    margin: 0 6px;
+    color: var(--faint);
+  }
+
+  /* Narrow screens: each row becomes a two-line record instead of a scrolling table. */
+  @media (max-width: 640px) {
+    tbody tr {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: 4px 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    td,
+    th {
+      padding: 0;
+      border: 0;
+    }
+
+    .state {
+      width: auto;
+    }
+
+    .where,
+    .links {
+      grid-column: 2;
+      text-align: left;
+      white-space: normal;
+    }
+  }
+</style>

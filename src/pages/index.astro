@@ -1,6 +1,18 @@
 ---
+import ChecksPanel from '../components/ChecksPanel.astro';
 import CommandLog from '../components/CommandLog.astro';
+import DiffPanel from '../components/DiffPanel.astro';
+import HireCard from '../components/HireCard.astro';
+import Inspector from '../components/Inspector.astro';
+import SuitesTable from '../components/SuitesTable.astro';
+import { profile } from '../data/profile.ts';
+import { run } from '../data/run.ts';
 import Base from '../layouts/Base.astro';
+
+/** Step 2 (the pr-title assertion) is pinned when the page loads. */
+const ACTIVE_STEP = 2;
+const pinned = run.tests.find((step) => step.n === ACTIVE_STEP);
+const heroSnapshot = pinned?.target === 'hero' ? pinned.state : undefined;
 ---
 
 <Base
@@ -8,9 +20,14 @@ import Base from '../layouts/Base.astro';
   description="SDET in Lagos with fintech, iGaming and Web3 experience. Cypress, Frisby, Appium, TypeScript."
 >
   <div class="columns">
-    <CommandLog />
+    <CommandLog active={ACTIVE_STEP} />
     <main id="main" class="main">
-      <section id="hero" aria-labelledby="pr-title">
+      <section
+        id="hero"
+        class="snapshot-target"
+        aria-labelledby="pr-title"
+        data-snapshot={heroSnapshot}
+      >
         <div class="pr-line">
           <span class="badge" data-testid="pr-state">
             ● open
@@ -22,14 +39,20 @@ import Base from '../layouts/Base.astro';
           add an SDET who breaks it <span class="before">before</span> your users do.
         </h1>
         <div class="meta">
-          <span data-testid="meta-location">Lagos · remote-ready</span>
-          <span data-testid="meta-stack">Cypress · Frisby · Appium · TypeScript</span>
-          <span data-testid="meta-domains">fintech · iGaming · web3</span>
+          <span data-testid="meta-location">{profile.location}</span>
+          <span data-testid="meta-stack">{profile.stack.join(' · ')}</span>
+          <span data-testid="meta-domains">{profile.domains.join(' · ')}</span>
         </div>
       </section>
-      <!-- Next: diff panel, suites table, checks panel and failing-test card. -->
+      <DiffPanel />
+      <SuitesTable />
+      <div class="pair">
+        <ChecksPanel />
+        <HireCard />
+      </div>
     </main>
   </div>
+  <Inspector />
 </Base>
 
 <style>
@@ -53,6 +76,22 @@ import Base from '../layouts/Base.astro';
     flex-direction: column;
     gap: 56px;
     padding: 40px 48px 64px;
+  }
+
+  /* Time-travel outline: the section a pinned log step points at. */
+  .main :global(.snapshot-target) {
+    scroll-margin-top: 24px;
+    outline: 2px dashed transparent;
+    outline-offset: 10px;
+    transition: outline-color 0.2s;
+  }
+
+  .main :global([data-snapshot='passed']) {
+    outline-color: var(--pass);
+  }
+
+  .main :global([data-snapshot='failed']) {
+    outline-color: var(--fail);
   }
 
   .pr-line {
@@ -94,9 +133,26 @@ import Base from '../layouts/Base.astro';
     color: var(--muted);
   }
 
+  /* Checks and the failing test side by side; they wrap to a stack when space runs out. */
+  .pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .pair > :global(section) {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
   @media (max-width: 720px) {
     .main {
       padding: 32px 16px 48px;
+    }
+
+    .pair > :global(section) {
+      flex-basis: 100%;
     }
   }
 </style>
