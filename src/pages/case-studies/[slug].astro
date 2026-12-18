@@ -1,0 +1,90 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ReportPage from '../../components/ReportPage.astro';
+import { caseStudies, type CaseStudy } from '../../data/suites.ts';
+
+export const getStaticPaths = (() =>
+  caseStudies.map((study) => ({
+    params: { slug: study.slug },
+    props: { study },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  study: CaseStudy;
+}
+
+const { study } = Astro.props;
+const spec = `${study.slug}.cy.ts`;
+---
+
+<ReportPage
+  title={`${study.title} · case study · bill.adepoju`}
+  description={`${study.framing}. Case study being written.`}
+  path={`specs / case-studies / ${spec}`}
+  heading={study.title}
+  lede={study.framing}
+>
+  <article class="card" data-testid={`case-study-${study.slug}`} aria-labelledby="card-title">
+    <div class="card-head">
+      <h2 id="card-title">
+        <span aria-hidden="true">○</span>
+        {spec}
+      </h2>
+      <span>case {study.number}</span>
+    </div>
+    <div class="card-body">
+      <p class="describe">describe('{study.title}')</p>
+      <p class="status" data-testid="case-study-status">
+        ○ pending: this case study is being written
+      </p>
+    </div>
+  </article>
+
+  <p>
+    <a href="/case-studies">← back to case studies</a>
+  </p>
+</ReportPage>
+
+<style>
+  .card {
+    max-width: 880px;
+    background: var(--surface);
+    border: 1px solid var(--skip);
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 14px 20px;
+    background: var(--skip-bg);
+    border-bottom: 1px solid var(--skip);
+    color: var(--skip);
+  }
+
+  .card-head h2 {
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .card-body {
+    padding: 20px 20px 24px;
+  }
+
+  .describe {
+    margin: 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .status {
+    margin: 12px 0 0 2ch;
+    color: var(--skip);
+    font-weight: 700;
+  }
+</style>
