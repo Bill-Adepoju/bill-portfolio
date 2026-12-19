@@ -113,8 +113,9 @@ const removed = lines.filter((l) => l.kind === 'removed').length;
     display: grid;
     grid-template-columns: 40px 40px 20px minmax(0, 1fr);
     text-decoration: none;
-    opacity: 0;
-    animation: line-in 0.35s ease-out var(--d) forwards;
+    /* backwards: hidden only while waiting to slide in. The resting state is visible, so the
+       diff still shows wherever animations are off (print, screenshots, reader modes). */
+    animation: line-in 0.35s ease-out var(--d) backwards;
   }
 
   @keyframes line-in {
@@ -185,7 +186,6 @@ const removed = lines.filter((l) => l.kind === 'removed').length;
 
   @media (prefers-reduced-motion: reduce) {
     .ln {
-      opacity: 1;
       animation: none;
     }
   }
