@@ -1,0 +1,31 @@
+---
+/**
+ * The floating selector tag. Decorative (the selector is already in the DOM), so it is
+ * hidden from assistive tech and never takes the pointer.
+ */
+---
+
+<div class="selector-tag" data-testid="selector-tag" aria-hidden="true" hidden></div>
+
+<script>
+  import '../scripts/landing/inspector.ts';
+</script>
+
+<style>
+  .selector-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    padding: 3px 7px;
+    background: var(--pass);
+    color: var(--surface);
+    font: 500 11px/1.4 var(--font-mono);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .selector-tag[hidden] {
+    display: none;
+  }
+</style>

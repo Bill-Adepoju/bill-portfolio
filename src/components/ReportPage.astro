@@ -1,0 +1,82 @@
+---
+/**
+ * Shell for the inner pages: each one is laid out like a generated test report, with a
+ * breadcrumb path, a display heading, an optional lede and an actions slot on the right.
+ */
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Report path shown above the heading, e.g. "allure-report / cv.report". */
+  path: string;
+  heading: string;
+  lede?: string;
+}
+
+const { title, description, path, heading, lede } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <main id="main" class="report">
+    <header class="head">
+      <div class="head-text">
+        <p class="path">{path}</p>
+        <h1 class="display heading">{heading}</h1>
+        {lede && <p class="lede">{lede}</p>}
+      </div>
+      <slot name="actions" />
+    </header>
+    <slot />
+  </main>
+</Base>
+
+<style>
+  .report {
+    flex: 1;
+    width: 100%;
+    max-width: 1280px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 40px 48px 72px;
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .head-text {
+    min-width: 0;
+  }
+
+  .path {
+    margin: 0 0 14px;
+    color: var(--muted);
+  }
+
+  .heading {
+    font-size: clamp(44px, 7vw, 88px);
+    overflow-wrap: anywhere;
+  }
+
+  .lede {
+    max-width: 68ch;
+    margin: 18px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .report {
+      gap: 32px;
+      padding: 32px 16px 56px;
+    }
+  }
+</style>

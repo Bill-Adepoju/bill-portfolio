@@ -1,0 +1,331 @@
+---
+import CvSuite from '../components/CvSuite.astro';
+import ReportPage from '../components/ReportPage.astro';
+import ReportStats from '../components/ReportStats.astro';
+import { cvSuites, education, skills, summary } from '../data/cv.ts';
+import { profile } from '../data/profile.ts';
+
+const tests = cvSuites.reduce((n, s) => n + s.roles.length, 0);
+const steps = cvSuites.reduce((n, s) => n + s.roles.reduce((m, r) => m + r.steps.length, 0), 0);
+const lessons = cvSuites.map((s) => ({ slug: s.slug, employer: s.employer }));
+const linkedinHandle = profile.linkedin.replace(/^https:\/\/www\./, '');
+const githubHandle = profile.github.replace(/^https:\/\/github\.com\//, '');
+---
+
+<ReportPage
+  title="CV · Bill Adepoju"
+  description="Bill Adepoju's CV as a test report: QA engineer across fintech, iGaming and Web3, with Cypress, Appium, Frisby and K6."
+  path="allure-report / cv.report"
+  heading={profile.name}
+  lede="QA engineer · Lagos · remote-ready"
+>
+  <a
+    slot="actions"
+    class="download"
+    href={profile.cvPdf}
+    download
+    type="application/pdf"
+    data-testid="cv-download"
+  >
+    download cv.pdf ↓
+  </a>
+
+  <ReportStats
+    label="Report overview"
+    testid="cv-overview"
+    facts={[
+      `${String(cvSuites.length)} suites`,
+      `${String(tests)} tests`,
+      `${String(steps)} steps`,
+    ]}
+    verdict={{ text: '100% passed', state: 'passed' }}
+    counts={{ passed: tests, failed: 0, pending: 0, flaky: 0 }}
+  />
+
+  <div class="layout">
+    <div class="primary">
+      <section class="panel description" aria-labelledby="summary-heading" data-testid="cv-summary">
+        <h2 id="summary-heading" class="label">
+          description
+        </h2>
+        <p>{summary}</p>
+      </section>
+
+      <section class="block" aria-labelledby="suites-heading">
+        <div class="block-head">
+          <h2 id="suites-heading" class="section-heading">
+            Suites
+          </h2>
+          <span>{cvSuites.length} employers · most recent first</span>
+        </div>
+        <div class="suites">
+          {cvSuites.map((suite) => (
+            <CvSuite suite={suite} />
+          ))}
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="flaky-heading" data-testid="cv-flaky">
+        <div class="block-head">
+          <h2 id="flaky-heading" class="section-heading">
+            Flaky tests
+          </h2>
+          <span>lessons learned · {lessons.length} pending</span>
+        </div>
+        <ul class="pending-list">
+          {lessons.map((l) => (
+            <li>
+              <span class="mark" aria-hidden="true">
+                ○
+              </span>
+              <span class="state">pending</span>
+              <span class="where">{l.employer}</span>
+              <span class="text">lessons learned: being written</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <aside class="secondary" aria-label="Report details">
+      <section class="panel" aria-labelledby="env-heading">
+        <h2 id="env-heading" class="label">
+          environment
+        </h2>
+        <dl class="env">
+          {skills.map((s) => (
+            <div>
+              <dt>{s.area}</dt>
+              <dd>{s.items}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="panel" aria-labelledby="setup-heading">
+        <h2 id="setup-heading" class="label">
+          set up · education
+        </h2>
+        <ul class="setup">
+          {education.map((e) => (
+            <li>
+              <span class="is-passed mark" aria-hidden="true">
+                ✓
+              </span>
+              <span>
+                <b>{e.award}</b>
+                <br />
+                {e.school}
+                <br />
+                <span class="year">{e.year}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" class="label">
+          contact
+        </h2>
+        <dl class="env">
+          <div>
+            <dt>email</dt>
+            <dd>
+              <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>linkedin</dt>
+            <dd>
+              <a href={profile.linkedin}>{linkedinHandle}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>github</dt>
+            <dd>
+              <a href={profile.github}>{githubHandle}</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+  </div>
+</ReportPage>
+
+<style>
+  .download {
+    display: inline-block;
+    padding: 14px 18px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .download:hover {
+    background: var(--pass-ink);
+    color: var(--surface);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .primary {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    min-width: 0;
+  }
+
+  .secondary {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .panel {
+    padding: 18px 20px 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .label {
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .description p {
+    max-width: 78ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+    color: var(--muted);
+  }
+
+  .block-head h2 {
+    color: var(--ink);
+  }
+
+  .suites {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .pending-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--rule);
+    border-bottom: 0;
+  }
+
+  .pending-list li {
+    display: grid;
+    grid-template-columns: 18px 72px minmax(0, 200px) minmax(0, 1fr);
+    gap: 4px 14px;
+    align-items: baseline;
+    padding: 14px 18px;
+    background: var(--skip-bg);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .pending-list .mark,
+  .pending-list .state {
+    color: var(--skip);
+    font-weight: 700;
+  }
+
+  .where {
+    font-weight: 700;
+  }
+
+  .text {
+    color: var(--muted);
+  }
+
+  .env {
+    margin: 0;
+  }
+
+  .env div {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .env dt {
+    color: var(--muted);
+  }
+
+  .env dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .setup {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .setup li {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .mark {
+    font-weight: 700;
+  }
+
+  .year {
+    color: var(--muted);
+  }
+
+  @media (max-width: 1080px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .pending-list li {
+      grid-template-columns: 18px minmax(0, 1fr);
+      padding: 14px 16px;
+    }
+    .pending-list .where,
+    .pending-list .text {
+      grid-column: 2;
+    }
+    .section-heading {
+      font-size: 36px;
+    }
+  }
+</style>

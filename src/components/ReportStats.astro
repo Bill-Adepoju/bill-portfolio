@@ -1,0 +1,118 @@
+---
+/**
+ * Overview strip, like the top of an Allure report: headline facts, a status bar split by
+ * state, and the four counters with their text marks.
+ */
+import { mark, type TestState } from '../data/run.ts';
+
+interface Props {
+  label: string;
+  facts: string[];
+  /** The fact to emphasise in its state colour, e.g. "100% passed". */
+  verdict?: { text: string; state: TestState };
+  /** Omit when the status is live elsewhere (e.g. CI badges) rather than known at build. */
+  counts?: Record<TestState, number>;
+  testid?: string;
+}
+
+const { label, facts, verdict, counts, testid } = Astro.props;
+const states: TestState[] = ['passed', 'failed', 'pending', 'flaky'];
+const total = counts ? states.reduce((sum, s) => sum + counts[s], 0) : 0;
+const barLabel = counts ? states.map((s) => `${String(counts[s])} ${s}`).join(', ') : '';
+---
+
+<section class="stats" aria-label={label} data-testid={testid}>
+  <p class="facts">
+    {facts.join(' · ')}
+    {verdict && (
+      <>
+        {' · '}
+        <b class={`is-${verdict.state}`}>{verdict.text}</b>
+      </>
+    )}
+  </p>
+  {counts && (
+    <>
+      <div class="bar" role="img" aria-label={barLabel}>
+        {states
+          .filter((s) => counts[s] > 0)
+          .map((s) => (
+            <span class={`seg seg-${s}`} style={`flex-grow: ${String(counts[s])}`} />
+          ))}
+        {total === 0 && <span class="seg" />}
+      </div>
+      <ul class="counts">
+        {states.map((s) => (
+          <li class={`is-${s}`}>
+            {mark[s]} {counts[s]} <span class="word">{s}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</section>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px 32px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .facts {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    height: 10px;
+    background: var(--paper-2);
+  }
+
+  .seg {
+    flex: 1 1 0;
+  }
+
+  .seg-passed {
+    background: var(--pass);
+  }
+  .seg-failed {
+    background: var(--fail);
+  }
+  .seg-pending {
+    background: var(--skip);
+  }
+  .seg-flaky {
+    background: var(--flaky);
+  }
+
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-weight: 700;
+  }
+
+  .word {
+    font-weight: 400;
+  }
+
+  @media (max-width: 720px) {
+    .stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bar {
+      grid-row: auto;
+    }
+  }
+</style>

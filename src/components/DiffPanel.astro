@@ -1,0 +1,215 @@
+---
+/**
+ * The PR diff: what changes in your team's config when this engineer merges.
+ * Old and new line numbers sit in the gutter as CSS-generated content (the way code hosts
+ * render them), so they stay out of copy-paste and the accessibility tree.
+ * Lines slide in one by one on load; under reduced motion they are simply there.
+ */
+import Bug from './Bug.astro';
+
+type Kind = 'context' | 'removed' | 'added';
+
+interface Line {
+  kind: Kind;
+  text: string;
+  /** a planted typo: `word` in `text` is shown misspelled until reported */
+  typo?: { word: string; as: string };
+}
+
+const lines: Line[] = [
+  { kind: 'context', text: 'export const qa = {' },
+  { kind: 'removed', text: "  coverage: 'manual, mostly'," },
+  { kind: 'removed', text: "  regressions: 'found in production'," },
+  { kind: 'removed', text: "  releases: 'fingers crossed'," },
+  { kind: 'added', text: "  engineer: 'Bill'," },
+  {
+    kind: 'added',
+    text: "  stack: ['Cypress', 'Frisby', 'Appium', 'TypeScript'],",
+    typo: { word: 'Cypress', as: 'Cypres' },
+  },
+  { kind: 'added', text: "  fintech: 'GTBank · Habari Pay'," },
+  { kind: 'added', text: "  iGaming: 'ShuffleUp · 3 brands'," },
+  { kind: 'added', text: "  web3: 'Web3Bridge'," },
+  { kind: 'added', text: "  ships: 'only when green'," },
+  { kind: 'context', text: '};' },
+];
+
+const FIRST_LINE = 12;
+const sign: Record<Kind, string> = { context: '', removed: '−', added: '+' };
+const srPrefix: Record<Kind, string> = { context: '', removed: 'removed: ', added: 'added: ' };
+
+// Walk the hunk once, numbering old and new sides like a unified diff.
+let oldN = FIRST_LINE;
+let newN = FIRST_LINE;
+const rows = lines.map((line, i) => {
+  const old = line.kind === 'added' ? '' : String(oldN++);
+  const cur = line.kind === 'removed' ? '' : String(newN++);
+  return { ...line, old, cur, delay: `${(0.05 + i * 0.09).toFixed(2)}s` };
+});
+
+const added = lines.filter((l) => l.kind === 'added').length;
+const removed = lines.filter((l) => l.kind === 'removed').length;
+---
+
+<section id="diff" class="snapshot-target" aria-labelledby="diff-file">
+  <div class="panel" data-testid="diff">
+    <div class="file">
+      <h2 id="diff-file" class="name">
+        team.config.ts
+      </h2>
+      <span class="stat">
+        <span class="is-passed">+{added}</span>
+        <span class="is-failed">−{removed}</span>
+        <span class="visually-hidden">
+          : {added} lines added, {removed} removed
+        </span>
+      </span>
+    </div>
+    <div class="code">
+      {rows.map((row) => {
+        const Tag = row.kind === 'removed' ? 'del' : row.kind === 'added' ? 'ins' : 'div';
+        return (
+          <Tag class={`ln ${row.kind}`} style={`--d: ${row.delay}`}>
+            <span class="gutter" data-n={row.old} aria-hidden="true" />
+            <span class="gutter" data-n={row.cur} aria-hidden="true" />
+            <span class="sign" aria-hidden="true">
+              {sign[row.kind]}
+            </span>
+            <code>
+              {srPrefix[row.kind] && <span class="visually-hidden">{srPrefix[row.kind]}</span>}
+              {row.typo ? (
+                <>
+                  {row.text.slice(0, row.text.indexOf(row.typo.word))}
+                  <Bug
+                    id="typo"
+                    label={`'${row.typo.as}' is misspelled in the stack line`}
+                    note={`'${row.typo.as}' is now '${row.typo.word}'.`}
+                  >
+                    <Fragment slot="broken">{row.typo.as}</Fragment>
+                    <Fragment slot="fixed">{row.typo.word}</Fragment>
+                  </Bug>
+                  {row.text.slice(row.text.indexOf(row.typo.word) + row.typo.word.length)}
+                </>
+              ) : (
+                row.text
+              )}
+            </code>
+          </Tag>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .file {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+  }
+
+  .name {
+    font: inherit;
+  }
+
+  .stat {
+    display: inline-flex;
+    gap: 10px;
+    font-weight: 700;
+  }
+
+  .code {
+    padding: 4px 0;
+    line-height: 2.1;
+  }
+
+  .ln {
+    display: grid;
+    grid-template-columns: 40px 40px 20px minmax(0, 1fr);
+    text-decoration: none;
+    /* backwards: hidden only while waiting to slide in. The resting state is visible, so the
+       diff still shows wherever animations are off (print, screenshots, reader modes). */
+    animation: line-in 0.35s ease-out var(--d) backwards;
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .context {
+    color: var(--muted);
+  }
+
+  .removed {
+    background: var(--fail-bg);
+    color: var(--fail-ink);
+  }
+
+  .added {
+    background: var(--pass-bg);
+    color: var(--pass-ink);
+  }
+
+  .gutter {
+    padding-right: 12px;
+    text-align: right;
+    user-select: none;
+    color: var(--faint);
+  }
+
+  .gutter::before {
+    content: attr(data-n);
+  }
+
+  .removed .gutter,
+  .added .gutter {
+    color: inherit;
+    opacity: 0.55;
+  }
+
+  .sign {
+    user-select: none;
+  }
+
+  code {
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    /* wrapped continuation lines hang under the property, not the gutter */
+    padding: 0 16px 0 2ch;
+    text-indent: -2ch;
+  }
+
+  @media (max-width: 480px) {
+    .ln {
+      grid-template-columns: 30px 30px 16px minmax(0, 1fr);
+      font-size: 12px;
+    }
+
+    .gutter {
+      padding-right: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ln {
+      animation: none;
+    }
+  }
+</style>

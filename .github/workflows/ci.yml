@@ -28,7 +28,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # Typecheck needs Cypress's types, not its 500 MB test runner.
       - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
 
       # Hooks can be skipped locally (--no-verify), so CI enforces commit rules too.
       - name: Commit messages follow conventional commits

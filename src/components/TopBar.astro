@@ -1,11 +1,11 @@
 ---
 /** Ink top bar. "skip tests →" is always visible and doubles as the skip link. */
-const nav = [
-  { label: 'suites', href: '/#suites', testid: 'nav-suites' },
-  { label: 'repos', href: '/repos', testid: 'nav-repos' },
-  { label: 'case studies', href: '/case-studies', testid: 'nav-case-studies' },
-  { label: 'cv.report', href: '/cv', testid: 'nav-cv' },
-];
+import { run } from '../data/run.ts';
+import Bug from './Bug.astro';
+
+const seconds = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
+// Planted bug: the header divides by 10 000, so it reads 10× faster than the footer.
+const wrongDuration = seconds(run.durationMs / 10);
 ---
 
 <header class="topbar" data-testid="topbar">
@@ -14,14 +14,38 @@ const nav = [
   </a>
   <span class="spec">specs / portfolio.cy.ts</span>
   <span class="status" data-testid="ci-status">
-    <span class="dot" aria-hidden="true"></span>running in CI
+    <span class="dot" aria-hidden="true"></span>running in CI ·
+    <Bug
+      id="run-duration"
+      label={`the header run time, ${wrongDuration}, disagrees with the footer`}
+      note="the header divided by 10 000 instead of 1 000."
+    >
+      <Fragment slot="broken">{wrongDuration}</Fragment>
+      <Fragment slot="fixed">{seconds(run.durationMs)}</Fragment>
+    </Bug>
   </span>
   <nav aria-label="Main">
-    {nav.map((item) => (
-      <a href={item.href} data-testid={item.testid}>
-        {item.label}
+    <a href="/#suites" data-testid="nav-suites">
+      suites
+    </a>
+    <a href="/repos" data-testid="nav-repos">
+      repos
+    </a>
+    <Bug
+      id="nav-anchor"
+      label="'case studies' points at #suites, not the case studies page"
+      note="'case studies' now goes to /case-studies."
+    >
+      <Fragment slot="broken">
+        <span class="nav-item">case studies</span>
+      </Fragment>
+      <a slot="fixed" href="/case-studies" data-testid="nav-case-studies">
+        case studies
       </a>
-    ))}
+    </Bug>
+    <a href="/cv" data-testid="nav-cv">
+      cv.report
+    </a>
     <a class="skip" href="#main" data-testid="skip-tests">
       skip tests →
     </a>
@@ -75,13 +99,16 @@ const nav = [
     gap: 0 24px;
   }
 
-  nav a {
+  nav a,
+  .nav-item {
+    display: inline-block;
     padding: 10px 0;
     color: var(--paper);
     text-decoration: none;
   }
 
-  nav a:hover {
+  nav a:hover,
+  .nav-item:hover {
     color: var(--pass-on-dark);
   }
 

@@ -1,0 +1,100 @@
+---
+/**
+ * The one failing test: hire-bill.cy.ts expects 'hired' and gets 'pending'.
+ * The fix is in the reader's hands, so the stack trace ends in the contact links.
+ */
+import { profile } from '../data/profile.ts';
+
+const subject = 'Approving the merge: an SDET role for Bill Adepoju';
+const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}`;
+---
+
+<section id="contact" class="snapshot-target" aria-labelledby="hire-heading">
+  <div class="card" data-testid="hire-bill">
+    <h2 id="hire-heading" class="spec">
+      <span aria-hidden="true">✗</span>
+      <span class="visually-hidden">failed:</span> hire-bill.cy.ts
+    </h2>
+    <pre class="trace">AssertionError: expected status
+  <span class="plus">+ 'hired'</span>
+  <span class="minus">- 'pending'</span>
+    at yourTeam (hire-bill.cy.ts:1:1)</pre>
+    <div class="actions">
+      <a class="cta primary" href={mailto} data-testid="cta-hire">
+        approve and merge <span aria-hidden="true">→</span>
+      </a>
+      <a class="cta" href="/cv" data-testid="cta-cv">
+        read cv.report
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 28px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .spec {
+    font: inherit;
+    font-weight: 700;
+    color: var(--fail-on-dark);
+  }
+
+  .trace {
+    margin: 0;
+    font: 400 12.5px/1.8 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .plus {
+    color: var(--pass-on-dark);
+  }
+
+  .minus {
+    color: var(--fail-on-dark);
+  }
+
+  .actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cta {
+    padding: 14px 18px;
+    border: 1px solid var(--faint);
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .cta:hover {
+    border-color: var(--paper);
+    color: var(--paper);
+  }
+
+  .cta.primary {
+    border-color: var(--live);
+    background: var(--live);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .cta.primary:hover {
+    border-color: var(--pass-on-dark);
+    background: var(--pass-on-dark);
+    color: var(--ink);
+  }
+
+  .card :focus-visible {
+    outline-color: var(--paper);
+  }
+</style>

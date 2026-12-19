@@ -1,0 +1,167 @@
+---
+/**
+ * One repo as a check run. The live workflow badges carry the status (no mark is hard-coded,
+ * so a red nightly shows red); below them, what the repo is, what it proves and its links.
+ */
+import { badge, workflowUrl, type Repo } from '../data/repos.ts';
+
+interface Props {
+  repo: Repo;
+}
+
+const { repo } = Astro.props;
+const id = `repo-${repo.name}`;
+---
+
+<li class="row" data-testid={id}>
+  <div class="top">
+    <h2 class="name">{repo.name}</h2>
+    <span class="badges">
+      {repo.workflows.map((wf, i) => (
+        <a class="badge" href={workflowUrl(repo, wf)}>
+          <img
+            src={badge(repo, wf)}
+            alt={`${repo.name} ${wf} workflow status`}
+            height="20"
+            loading="lazy"
+            decoding="async"
+            data-testid={i === 0 ? `${id}-badge` : undefined}
+          />
+        </a>
+      ))}
+    </span>
+  </div>
+
+  <p class="summary">{repo.summary}</p>
+
+  <dl class="facts">
+    <div>
+      <dt>asserts</dt>
+      <dd class="proves">{repo.proves}</dd>
+    </div>
+    <div>
+      <dt>reports</dt>
+      <dd class="links">
+        {repo.reports.map((r, i) => (
+          <a href={r.url} data-testid={i === 0 ? `${id}-report` : undefined}>
+            {r.label}
+            <span class="visually-hidden"> for {repo.name}</span> ↗
+          </a>
+        ))}
+      </dd>
+    </div>
+    <div>
+      <dt>source</dt>
+      <dd class="links">
+        <a href={repo.github} data-testid={`${id}-github`}>
+          github.com/{repo.github.split('/').slice(-2).join('/')} ↗
+        </a>
+      </dd>
+    </div>
+  </dl>
+</li>
+
+<style>
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .summary {
+    max-width: 72ch;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .facts {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: baseline;
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .proves {
+    color: var(--pass-ink);
+  }
+
+  .badges,
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+  }
+
+  .badges {
+    gap: 8px;
+  }
+
+  .badge {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    color: var(--muted);
+  }
+
+  .badge img {
+    display: block;
+    height: 20px;
+    width: auto;
+  }
+
+  .links a {
+    padding: 2px 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 720px) {
+    .row {
+      padding: 20px 16px;
+    }
+    .name {
+      font-size: 24px;
+    }
+    .facts > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

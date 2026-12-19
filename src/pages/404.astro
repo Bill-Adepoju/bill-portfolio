@@ -1,4 +1,5 @@
 ---
+import Bug from '../components/Bug.astro';
 import Base from '../layouts/Base.astro';
 ---
 
@@ -8,6 +9,21 @@ import Base from '../layouts/Base.astro';
     <h1 class="display title">test not found</h1>
     <pre class="trace">Error: no spec matches this URL
     at router (portfolio.cy.ts:404:1)</pre>
+    <p class="known">
+      Followed a <code>cv.report</code> link here?{' '}
+      <Bug
+        id="dead-link"
+        label="the cv.report link leads to a page that doesn't exist"
+        note="the cv.report link now goes to /cv."
+      >
+        <span slot="broken" class="report">
+          report bug
+        </span>
+        <a slot="fixed" href="/cv">
+          the CV is at /cv
+        </a>
+      </Bug>
+    </p>
     <p>
       <a href="/">← back to the run</a>
     </p>
@@ -38,6 +54,10 @@ import Base from '../layouts/Base.astro';
     border: 1px solid var(--fail);
     font: inherit;
     white-space: pre-wrap;
+  }
+
+  .report {
+    text-decoration: underline;
   }
 
   @media (max-width: 720px) {

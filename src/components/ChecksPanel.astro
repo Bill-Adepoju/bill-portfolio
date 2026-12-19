@@ -1,0 +1,127 @@
+---
+/**
+ * PR checks: one green check per public repo, each linking its published report,
+ * and the one check still waiting on a human.
+ */
+import { repos } from '../data/repos.ts';
+import Bug from './Bug.astro';
+
+/** Planted bug: this row's report link sits out of line with the others. */
+const MISALIGNED = 'stakehouse';
+
+const checks = repos.map((repo) => ({ name: repo.name, report: repo.reports[0]?.url }));
+---
+
+<section id="checks" class="snapshot-target" aria-labelledby="checks-heading">
+  <div class="panel" data-testid="checks">
+    <h2 id="checks-heading" class="head">
+      checks · {checks.length} passing, 1 waiting on you
+    </h2>
+    <ul>
+      {checks.map((check) => (
+        <li class="row" data-testid={`check-${check.name}`}>
+          <span>
+            <span class="is-passed" aria-hidden="true">
+              ✓
+            </span>
+            <span class="visually-hidden">passed:</span> {check.name}
+          </span>
+          {check.report && check.name === MISALIGNED ? (
+            <Bug
+              id="misaligned"
+              label={`the ${check.name} report link is out of line`}
+              note={`the ${check.name} report link is back in line.`}
+            >
+              <span slot="broken" class="misaligned">
+                report <span aria-hidden="true">↗</span>
+              </span>
+              <a slot="fixed" href={check.report}>
+                report <span aria-hidden="true">↗</span>
+                <span class="visually-hidden">: {check.name}</span>
+              </a>
+            </Bug>
+          ) : (
+            check.report && (
+              <a href={check.report}>
+                report <span aria-hidden="true">↗</span>
+                <span class="visually-hidden">: {check.name}</span>
+              </a>
+            )
+          )}
+        </li>
+      ))}
+      <li class="row pending" data-testid="check-hiring-manager-review">
+        <span>
+          <span class="mark is-pending" aria-hidden="true">
+            ○
+          </span>
+          <span class="visually-hidden">pending:</span> hiring-manager-review
+        </span>
+        <span class="is-pending" aria-hidden="true">
+          pending
+        </span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .panel {
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+    font: inherit;
+    font-weight: 700;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .misaligned {
+    display: inline-block;
+    transform: translate(-14px, 5px);
+    text-decoration: underline;
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .pending {
+    background: var(--skip-bg);
+  }
+
+  .mark {
+    display: inline-block;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mark {
+      animation: none;
+    }
+  }
+</style>

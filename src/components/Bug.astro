@@ -1,0 +1,27 @@
+---
+/**
+ * One planted bug. The broken version is a button; reporting it swaps in the fixed
+ * version (which may be a link) and counts it. Found bugs stay fixed across pages
+ * (src/scripts/bug-hunt.ts). Without JavaScript the broken version simply stays.
+ */
+interface Props {
+  /** stable id, used as the storage key */
+  id: string;
+  /** what is wrong, read out as "Report bug: …" */
+  label: string;
+  /** shown in the toast once reported */
+  note: string;
+  class?: string;
+}
+
+const { id, label, note, class: className } = Astro.props;
+---
+
+<span class:list={['bug', className]} data-bug={id} data-note={note}>
+  <button type="button" class="bug-report" aria-label={`Report bug: ${label}`}>
+    <slot name="broken" />
+  </button>
+  <span class="bug-fixed">
+    <slot name="fixed" />
+  </span>
+</span>
