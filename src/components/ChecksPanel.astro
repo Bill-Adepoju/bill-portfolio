@@ -4,6 +4,10 @@
  * and the one check still waiting on a human.
  */
 import { repos } from '../data/repos.ts';
+import Bug from './Bug.astro';
+
+/** Planted bug: this row's report link sits out of line with the others. */
+const MISALIGNED = 'stakehouse';
 
 const checks = repos.map((repo) => ({ name: repo.name, report: repo.reports[0]?.url }));
 ---
@@ -22,11 +26,27 @@ const checks = repos.map((repo) => ({ name: repo.name, report: repo.reports[0]?.
             </span>
             <span class="visually-hidden">passed:</span> {check.name}
           </span>
-          {check.report && (
-            <a href={check.report}>
-              report <span aria-hidden="true">↗</span>
-              <span class="visually-hidden">: {check.name}</span>
-            </a>
+          {check.report && check.name === MISALIGNED ? (
+            <Bug
+              id="misaligned"
+              label={`the ${check.name} report link is out of line`}
+              note={`the ${check.name} report link is back in line.`}
+            >
+              <span slot="broken" class="misaligned">
+                report <span aria-hidden="true">↗</span>
+              </span>
+              <a slot="fixed" href={check.report}>
+                report <span aria-hidden="true">↗</span>
+                <span class="visually-hidden">: {check.name}</span>
+              </a>
+            </Bug>
+          ) : (
+            check.report && (
+              <a href={check.report}>
+                report <span aria-hidden="true">↗</span>
+                <span class="visually-hidden">: {check.name}</span>
+              </a>
+            )
           )}
         </li>
       ))}
@@ -72,6 +92,12 @@ const checks = repos.map((repo) => ({ name: repo.name, report: repo.reports[0]?.
     gap: 4px 12px;
     padding: 14px 18px;
     border-bottom: 1px solid var(--rule);
+  }
+
+  .misaligned {
+    display: inline-block;
+    transform: translate(-14px, 5px);
+    text-decoration: underline;
   }
 
   .row:last-child {

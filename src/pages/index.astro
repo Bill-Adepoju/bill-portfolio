@@ -1,4 +1,5 @@
 ---
+import Bug from '../components/Bug.astro';
 import ChecksPanel from '../components/ChecksPanel.astro';
 import CommandLog from '../components/CommandLog.astro';
 import DiffPanel from '../components/DiffPanel.astro';
@@ -29,9 +30,15 @@ const heroSnapshot = pinned?.target === 'hero' ? pinned.state : undefined;
         data-snapshot={heroSnapshot}
       >
         <div class="pr-line">
-          <span class="badge" data-testid="pr-state">
-            ● open
-          </span>
+          <Bug
+            id="selector-tag"
+            label="the open PR state shows the wrong data-testid in its selector tag"
+            note="its tag now reads [data-testid=pr-state]."
+          >
+            <span slot="broken" class="badge" data-testid="pr-state" data-inspect-as="pr-status">
+              ● open
+            </span>
+          </Bug>
           <span>#1 · bill wants to merge 1 engineer into your-team:main</span>
         </div>
         <p class="kicker">feat(qa):</p>

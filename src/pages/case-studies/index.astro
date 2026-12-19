@@ -39,10 +39,23 @@ const published = caseStudies.length - pending;
         </li>
       ))}
     </ol>
+    {/* Planted bug: the CV is at /cv. It is reported on the 404 page, then this link is fixed. */}
+    <p class="meanwhile">
+      Until they land, the work behind them is in{' '}
+      <a href="/cv.report" data-bug-link="dead-link" data-fixed-href="/cv">
+        cv.report
+      </a>
+      .
+    </p>
   </section>
 </ReportPage>
 
 <style>
+  .meanwhile {
+    margin: 24px 0 0;
+    color: var(--muted);
+  }
+
   .rows {
     margin: 0;
     padding: 0;

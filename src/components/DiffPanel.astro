@@ -5,11 +5,15 @@
  * render them), so they stay out of copy-paste and the accessibility tree.
  * Lines slide in one by one on load; under reduced motion they are simply there.
  */
+import Bug from './Bug.astro';
+
 type Kind = 'context' | 'removed' | 'added';
 
 interface Line {
   kind: Kind;
   text: string;
+  /** a planted typo: `word` in `text` is shown misspelled until reported */
+  typo?: { word: string; as: string };
 }
 
 const lines: Line[] = [
@@ -18,7 +22,11 @@ const lines: Line[] = [
   { kind: 'removed', text: "  regressions: 'found in production'," },
   { kind: 'removed', text: "  releases: 'fingers crossed'," },
   { kind: 'added', text: "  engineer: 'Bill'," },
-  { kind: 'added', text: "  stack: ['Cypress', 'Frisby', 'Appium', 'TypeScript']," },
+  {
+    kind: 'added',
+    text: "  stack: ['Cypress', 'Frisby', 'Appium', 'TypeScript'],",
+    typo: { word: 'Cypress', as: 'Cypres' },
+  },
   { kind: 'added', text: "  fintech: 'GTBank · Habari Pay'," },
   { kind: 'added', text: "  iGaming: 'ShuffleUp · 3 brands'," },
   { kind: 'added', text: "  web3: 'Web3Bridge'," },
@@ -69,7 +77,22 @@ const removed = lines.filter((l) => l.kind === 'removed').length;
             </span>
             <code>
               {srPrefix[row.kind] && <span class="visually-hidden">{srPrefix[row.kind]}</span>}
-              {row.text}
+              {row.typo ? (
+                <>
+                  {row.text.slice(0, row.text.indexOf(row.typo.word))}
+                  <Bug
+                    id="typo"
+                    label={`'${row.typo.as}' is misspelled in the stack line`}
+                    note={`'${row.typo.as}' is now '${row.typo.word}'.`}
+                  >
+                    <Fragment slot="broken">{row.typo.as}</Fragment>
+                    <Fragment slot="fixed">{row.typo.word}</Fragment>
+                  </Bug>
+                  {row.text.slice(row.text.indexOf(row.typo.word) + row.typo.word.length)}
+                </>
+              ) : (
+                row.text
+              )}
             </code>
           </Tag>
         );

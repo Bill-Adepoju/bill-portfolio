@@ -16,7 +16,8 @@ function testable(node: EventTarget | null): HTMLElement | null {
 
 function show(el: HTMLElement): void {
   if (!tag) return;
-  tag.textContent = `[data-testid=${el.dataset.testid ?? ''}]`;
+  // data-inspect-as: the bug-hunt element whose tag is (deliberately) wrong.
+  tag.textContent = `[data-testid=${el.dataset.inspectAs ?? el.dataset.testid ?? ''}]`;
   tag.hidden = false;
 
   const box = el.getBoundingClientRect();

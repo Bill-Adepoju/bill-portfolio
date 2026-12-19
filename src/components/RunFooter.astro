@@ -4,12 +4,29 @@
  * on finding the bug-hunt easter egg.
  */
 import { run } from '../data/run.ts';
+import Bug from './Bug.astro';
 
 const BUGS_TOTAL = 7;
+const WAT_OFFSET_MS = 60 * 60 * 1000; // West Africa Time is UTC+1, no daylight saving
+const hhmm = (ms: number) => new Date(ms).toISOString().slice(11, 16);
+const started = Date.parse(run.startedAt);
 ---
 
 <footer class="footer" data-testid="run-footer">
-  <span class="run-id">run {run.runId}</span>
+  <span>
+    <span class="run-id">run {run.runId}</span> in {(run.durationMs / 1000).toFixed(2)}s
+  </span>
+  <span>
+    last run{' '}
+    <Bug
+      id="timezone"
+      label={`the last-run time, ${hhmm(started)} WAT, is really UTC`}
+      note="the time is now converted to WAT (UTC+1)."
+    >
+      <Fragment slot="broken">{hhmm(started)} WAT</Fragment>
+      <Fragment slot="fixed">{hhmm(started + WAT_OFFSET_MS)} WAT</Fragment>
+    </Bug>
+  </span>
   <span>
     <span class="pass">{run.totals.passed} passed</span>
     {' · '}
