@@ -67,6 +67,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run test:a11y
 
+      - name: Bug hunt tests
+        id: bug-hunt
+        if: ${{ !cancelled() }}
+        run: npm run test:bug-hunt
+
       # Fails until Bill is hired. Allowed to fail, so it never blocks a deploy.
       - name: hire-bill (expected to fail)
         if: ${{ !cancelled() }}
@@ -100,6 +105,7 @@ jobs:
         if: >-
           github.event_name == 'push' && github.ref == 'refs/heads/main' &&
           steps.portfolio.outcome == 'success' && steps.a11y.outcome == 'success' &&
+          steps.bug-hunt.outcome == 'success' &&
           steps.lhci.outcome == 'success' && steps.run-json.outcome == 'success'
         run: |
           if git diff --quiet -- src/data/run.json; then

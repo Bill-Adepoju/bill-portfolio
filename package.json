@@ -21,6 +21,7 @@
     "test:site": "cypress run --spec cypress/e2e/portfolio.cy.ts",
     "test:a11y": "cypress run --spec cypress/e2e/a11y.cy.ts",
     "test:hire": "cypress run --spec cypress/e2e/hire-bill.cy.ts",
+    "test:bug-hunt": "cypress run --spec cypress/e2e/bug-hunt.cy.ts",
     "lhci": "lhci autorun",
     "run-json": "node scripts/run-json.ts",
     "prepare": "husky"
