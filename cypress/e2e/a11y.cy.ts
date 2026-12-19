@@ -18,4 +18,21 @@ describe('a11y.cy.ts', () => {
       });
     }
   }
+
+  // WCAG 1.4.10 Reflow: at 320 CSS px nothing may need sideways scrolling. axe does not check it.
+  for (const page of PAGES) {
+    it(`${page} reflows to 320px without horizontal scrolling`, () => {
+      cy.viewport(320, 780);
+      cy.visit(page, { failOnStatusCode: page !== '/404' });
+      cy.document().then((doc) => {
+        const wide = [...doc.querySelectorAll<HTMLElement>('body *')]
+          .filter((el) => el.getBoundingClientRect().right > 320 + 1)
+          .map((el) => `${el.tagName.toLowerCase()}.${el.className}`);
+        expect(
+          doc.documentElement.scrollWidth,
+          `wider than 320px: ${wide.slice(0, 5).join(', ')}`,
+        ).to.be.at.most(320);
+      });
+    });
+  }
 });

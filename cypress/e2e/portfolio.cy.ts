@@ -10,7 +10,7 @@ const REPOS = ['parabank-qa', 'sauce-mobile-qa', 'stakehouse', 'stakehouse-contr
  * Repos whose GitHub Pages report is not published yet. Their report link may 404 (and only
  * 404); every other report link must return 200. Remove a name once its report is live.
  */
-const REPORTS_PUBLISHED_LATER = ['sauce-mobile-qa'];
+const REPORTS_PUBLISHED_LATER: string[] = [];
 
 /** Pages that can carry a planted bug: the landing page, the inner pages and the custom 404. */
 const BUG_PAGES = ['/', '/repos', '/cv', '/case-studies', '/404'];

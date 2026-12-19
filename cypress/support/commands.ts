@@ -20,6 +20,19 @@ const WCAG_AA: RunOptions = {
 };
 
 Cypress.Commands.add('checkA11y', (context?: ElementContext) => {
+  // Scan the settled page: mid-fade text (the diff's slide-in) would fail contrast for a
+  // frame. Looping animations, like the live dot's pulse, never finish, so they are skipped.
+  cy.document({ log: false }).then((doc) =>
+    cy.wrap(
+      Promise.all(
+        doc
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      { log: false, timeout: 10_000 },
+    ),
+  );
   cy.readFile('node_modules/axe-core/axe.min.js', { log: false })
     .then((source: string) => {
       cy.window({ log: false }).then((win) => {
