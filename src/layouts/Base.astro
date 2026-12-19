@@ -41,5 +41,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <TopBar />
     <slot />
     <RunFooter />
+    <div class="bug-toast" role="status" data-bug-toast></div>
+    <script>
+      import '../scripts/bug-hunt.ts';
+    </script>
   </body>
 </html>

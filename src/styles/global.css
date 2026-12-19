@@ -96,3 +96,49 @@ h3 {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Bug hunt. The broken version looks like ordinary content (no hint it is clickable
+ * beyond the pointer); once reported, the fixed version takes its place.
+ */
+.bug-report {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.bug:not(.is-fixed) .bug-fixed,
+.bug.is-fixed .bug-report {
+  display: none;
+}
+
+.bug-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+/* The live region itself is always there (so it is announced); only its message shows. */
+.bug-toast p {
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  border-left: 4px solid var(--flaky-on-dark);
+}
+
+.bug-toast a {
+  color: var(--pass-on-dark);
+}
+
+.bug-toast :focus-visible {
+  outline-color: var(--paper);
+}
