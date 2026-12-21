@@ -21,7 +21,7 @@ export const repos: Repo[] = [
   {
     name: 'parabank-qa',
     summary: 'Cypress UI and Frisby API tests for a demo bank, self-hosted in Docker.',
-    proves: '62 tests, 12 real defects found and documented, nightly regression',
+    proves: '62 tests, 13 real defects found and documented, nightly regression',
     github: gh('parabank-qa'),
     workflows: ['ci', 'nightly'],
     reports: [{ label: 'UI + API report', url: pages('parabank-qa/ui-and-api/') }],
