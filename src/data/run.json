@@ -1,7 +1,7 @@
 {
-  "runId": "0004",
-  "startedAt": "2026-12-21T11:52:06.765Z",
-  "durationMs": 10031,
+  "runId": "0006",
+  "startedAt": "2026-12-21T12:00:49.015Z",
+  "durationMs": 10602,
   "totals": {
     "passed": 5,
     "failed": 1,
@@ -14,7 +14,7 @@
       "cmd": "visit",
       "arg": "/",
       "state": "passed",
-      "durationMs": 173,
+      "durationMs": 224,
       "target": "hero"
     },
     {
@@ -22,7 +22,7 @@
       "cmd": "get",
       "arg": "[data-testid=pr-title]",
       "state": "passed",
-      "durationMs": 56,
+      "durationMs": 77,
       "target": "hero"
     },
     {
@@ -30,7 +30,7 @@
       "cmd": "diff",
       "arg": "team.config.ts +6 −3",
       "state": "passed",
-      "durationMs": 64,
+      "durationMs": 83,
       "target": "diff"
     },
     {
@@ -38,7 +38,7 @@
       "cmd": "should",
       "arg": "suites, 'all.pass'",
       "state": "passed",
-      "durationMs": 9751,
+      "durationMs": 10257,
       "target": "suites"
     },
     {
@@ -46,7 +46,7 @@
       "cmd": "checks",
       "arg": "4 repos green",
       "state": "passed",
-      "durationMs": 9296,
+      "durationMs": 9671,
       "target": "checks"
     },
     {
@@ -54,7 +54,7 @@
       "cmd": "hire",
       "arg": "bill → 'hired'",
       "state": "failed",
-      "durationMs": 172,
+      "durationMs": 193,
       "target": "contact"
     }
   ]
