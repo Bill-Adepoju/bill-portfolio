@@ -17,7 +17,6 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "astro check && tsc -p cypress",
-    "reports:index": "node scripts/reports-index.ts",
     "test:site": "cypress run --spec cypress/e2e/portfolio.cy.ts",
     "test:a11y": "cypress run --spec cypress/e2e/a11y.cy.ts",
     "test:hire": "cypress run --spec cypress/e2e/hire-bill.cy.ts",
